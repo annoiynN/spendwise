@@ -1,0 +1,15 @@
+# Files that must not be sent to the Docker build.
+.git
+.gitignore
+.dockerignore
+.env
+.env.*
+.venv
+venv
+__pycache__
+*.pyc
+.pytest_cache
+tests
+requirements-dev.txt
+Dockerfile
+README.md
