@@ -1,0 +1,52 @@
+{# Reusable page parts. #}
+
+{% macro month_picker(endpoint, month) %}
+  <div class="month-picker">
+    <a class="btn btn-outline-secondary" href="{{ url_for(endpoint, month=month|shift_month(-1)) }}"
+       aria-label="Previous month">&larr;</a>
+    <h1 class="h3 mb-0">{{ month|month_label }}</h1>
+    <a class="btn btn-outline-secondary" href="{{ url_for(endpoint, month=month|shift_month(1)) }}"
+       aria-label="Next month">&rarr;</a>
+  </div>
+{% endmacro %}
+
+{% macro budget_alerts(budgets) %}
+  {% for budget in budgets if budget.level != 'ok' %}
+    <div class="alert {{ 'alert-danger' if budget.level == 'over' else 'alert-warning' }}" role="alert">
+      {% if budget.level == 'over' %}
+        <strong>{{ budget.category }} is over budget.</strong>
+        You spent {{ budget.difference|money }} more than the {{ budget.limit|money }} limit.
+      {% else %}
+        <strong>{{ budget.category }} has used {{ budget.percent }}% of its budget.</strong>
+        {{ budget.difference|money }} left of {{ budget.limit|money }}.
+      {% endif %}
+    </div>
+  {% endfor %}
+{% endmacro %}
+
+{% macro budget_bar(budget) %}
+  <div class="budget">
+    <div class="d-flex justify-content-between gap-3">
+      <span class="fw-semibold">{{ budget.category }}</span>
+      <span class="amount">{{ budget.spent|money }} of {{ budget.limit|money }}</span>
+    </div>
+    <div class="progress" role="progressbar" aria-label="{{ budget.category }} budget used"
+         aria-valuenow="{{ [budget.percent, 100]|min }}" aria-valuemin="0" aria-valuemax="100"
+         aria-valuetext="{{ budget.percent }}%">
+      <div class="progress-bar budget-{{ budget.level }}" style="width: {{ [budget.percent, 100]|min }}%"></div>
+    </div>
+    <div class="text-secondary small">
+      {{ budget.percent }}% used,
+      {% if budget.level == 'over' %}{{ budget.difference|money }} over the limit
+      {% else %}{{ budget.difference|money }} left{% endif %}
+    </div>
+  </div>
+{% endmacro %}
+
+{% macro field_error(errors, name) %}
+  {% if errors[name] %}<div class="invalid-feedback" id="{{ name }}-error">{{ errors[name] }}</div>{% endif %}
+{% endmacro %}
+
+{% macro field_state(errors, name) %}
+  {%- if errors[name] %} aria-invalid="true" aria-describedby="{{ name }}-error"{% endif -%}
+{% endmacro %}

@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% from "_macros.html" import month_picker, budget_alerts %}
+{% block title %}Expenses{% endblock %}
+
+{% block content %}
+  {{ month_picker('main.expenses', month) }}
+  {{ budget_alerts(budgets) }}
+
+  <form class="row g-2 align-items-end mb-3" method="get">
+    <div class="col-sm-auto">
+      <label class="form-label" for="month">Month</label>
+      <input class="form-control" type="month" id="month" name="month" value="{{ month }}" min="2000-01" max="2099-12">
+    </div>
+    <div class="col-sm-auto">
+      <label class="form-label" for="category">Category</label>
+      <select class="form-select" id="category" name="category">
+        <option value="">All categories</option>
+        {% for name in categories %}
+          <option {% if name == category %}selected{% endif %}>{{ name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-sm">
+      <label class="form-label" for="search">Description contains</label>
+      <input class="form-control" type="search" id="search" name="search" value="{{ search }}">
+    </div>
+    <div class="col-auto">
+      <button class="btn btn-outline-primary">Filter</button>
+      <a class="btn btn-outline-secondary"
+         href="{{ url_for('main.export_expenses', month=month, category=category, search=search) }}">Export CSV</a>
+    </div>
+  </form>
+
+  {% if expenses %}
+    <div class="panel table-responsive">
+      <table class="table align-middle mb-0">
+        <thead>
+          <tr>
+            <th scope="col">Date</th>
+            <th scope="col">Description</th>
+            <th scope="col">Category</th>
+            <th scope="col" class="text-end">Amount</th>
+            <th scope="col"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for expense in expenses %}
+            <tr>
+              <td class="text-nowrap">{{ expense.date }}</td>
+              <td class="text-break">{{ expense.description }}</td>
+              <td>{{ expense.category|category_label(expense.subcategory) }}</td>
+              <td class="text-end amount">{{ expense.amount|money }}</td>
+              <td class="text-end text-nowrap">
+                <a class="btn btn-sm btn-outline-secondary"
+                   href="{{ url_for('main.edit_expense', month=expense.month, expense_id=expense.expense_id) }}"
+                   aria-label="Edit {{ expense.description }}">Edit</a>
+                <form class="d-inline" method="post"
+                      action="{{ url_for('main.delete_expense', month=expense.month, expense_id=expense.expense_id) }}"
+                      onsubmit="return confirm('Delete this expense?')">
+                  <button class="btn btn-sm btn-outline-danger" aria-label="Delete {{ expense.description }}">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row" colspan="3">Total</th>
+            <td class="text-end amount fw-semibold">{{ total|money }}</td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  {% elif has_expenses %}
+    <p>No expenses match these filters. <a href="{{ url_for('main.expenses', month=month) }}">Clear filters</a></p>
+  {% else %}
+    <p>No expenses in {{ month|month_label }}. <a href="{{ url_for('main.new_expense') }}">Add one</a></p>
+  {% endif %}
+{% endblock %}

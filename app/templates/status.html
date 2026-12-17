@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Status{% endblock %}
+
+{% block content %}
+  <div class="narrow">
+    <h1 class="h3 mb-3">Application status</h1>
+    <div class="alert {{ 'alert-success' if connected else 'alert-danger' }}" role="status">
+      {{ 'Connected to Amazon DynamoDB.' if connected else 'Cannot reach Amazon DynamoDB. See the application logs.' }}
+    </div>
+    <div class="panel">
+      <dl class="status-list mb-0">
+        <dt>Running on</dt><dd>{{ runtime }}</dd>
+        {% for name in ['AWS_REGION', 'EXPENSES_TABLE', 'BUDGETS_TABLE', 'CURRENCY'] %}
+          <dt>{{ name }}</dt><dd><code>{{ config[name] }}</code></dd>
+        {% endfor %}
+      </dl>
+    </div>
+    <p class="text-secondary mt-3">Names in capital letters are environment variables.</p>
+  </div>
+{% endblock %}

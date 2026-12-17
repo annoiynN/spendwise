@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "_macros.html" import budget_bar %}
+{% block title %}Budgets{% endblock %}
+
+{% block content %}
+  <div class="narrow">
+    <h1 class="h3">Monthly budgets</h1>
+    <p class="text-secondary">Each limit applies to every month. You get a warning at 80% and another one above the limit.</p>
+
+    <form class="panel mb-4" method="post" novalidate>
+      <div class="row g-2 align-items-end">
+        <div class="col-sm">
+          <label class="form-label" for="category">Category</label>
+          <select class="form-select" id="category" name="category">
+            <option value="">Choose a category</option>
+            {% for name in categories %}
+              <option {% if name == selected_category %}selected{% endif %}>{{ name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-sm">
+          <label class="form-label" for="amount">Limit ({{ config.CURRENCY }})</label>
+          <input class="form-control" id="amount" name="amount" inputmode="decimal" value="{{ amount }}">
+        </div>
+        <div class="col-auto"><button class="btn btn-primary">Save budget</button></div>
+      </div>
+      {% if error %}<div class="text-danger mt-2" role="alert">{{ error }}</div>{% endif %}
+      <div class="form-text">Saving a category again replaces its limit.</div>
+    </form>
+
+    <h2 class="h5">{{ month|month_label }}</h2>
+    {% for budget in budgets %}
+      <div class="panel mb-3 d-flex flex-wrap flex-sm-nowrap align-items-center gap-3">
+        <div class="flex-grow-1">{{ budget_bar(budget) }}</div>
+        <form method="post" action="{{ url_for('main.delete_budget', category=budget.category) }}"
+              onsubmit="return confirm('Remove this budget?')">
+          <button class="btn btn-sm btn-outline-danger" aria-label="Remove {{ budget.category }} budget">Remove</button>
+        </form>
+      </div>
+    {% else %}
+      <p class="text-secondary">No budgets yet. Choose a category and a limit above.</p>
+    {% endfor %}
+  </div>
+{% endblock %}

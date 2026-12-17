@@ -1,0 +1,137 @@
+:root {
+  --brand: #12594f;
+  --page: #f3f6f5;
+  --line: #d5dedb;
+  --chart: #257de0;
+}
+
+body {
+  background: var(--page);
+}
+
+.site-header {
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  color: var(--brand);
+  font-size: 1.35rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.site-header .nav-link {
+  color: #47524f;
+  padding: 0.5rem 0.75rem;
+}
+
+.site-header .nav-link:hover {
+  color: var(--brand);
+}
+
+.site-header .nav-link[aria-current="page"] {
+  color: var(--brand);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.4rem;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--brand);
+  --bs-btn-border-color: var(--brand);
+  --bs-btn-hover-bg: #0d453d;
+  --bs-btn-hover-border-color: #0d453d;
+  --bs-btn-active-bg: #0a3731;
+  --bs-btn-active-border-color: #0a3731;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--brand);
+  --bs-btn-border-color: var(--brand);
+  --bs-btn-hover-bg: var(--brand);
+  --bs-btn-hover-border-color: var(--brand);
+  --bs-btn-active-bg: var(--brand);
+}
+
+.panel {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  padding: 1.25rem;
+}
+
+.narrow {
+  margin: 0 auto;
+  max-width: 40rem;
+}
+
+.month-picker {
+  align-items: center;
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.month-total {
+  margin-bottom: 1.5rem;
+}
+
+.total-value {
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.amount {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.chart {
+  position: relative;
+}
+
+.budget-grid {
+  display: grid;
+  gap: 1.5rem 2rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
+}
+
+.budget .progress {
+  height: 0.6rem;
+  margin: 0.4rem 0;
+}
+
+.budget-ok { background: var(--brand); }
+.budget-warning { background: #d99100; }
+.budget-over { background: #c0312f; }
+
+.status-list {
+  display: grid;
+  gap: 0.6rem 1.5rem;
+  grid-template-columns: auto 1fr;
+}
+
+.status-list dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Keeps hidden labels inside the table when it scrolls sideways. */
+.table-responsive {
+  position: relative;
+}
+
+@media (max-width: 767px) {
+  /* Logo and button on the first line, navigation below them. */
+  .site-header nav {
+    margin-left: -0.75rem;
+    order: 1;
+    width: 100%;
+  }
+
+  .site-header .btn {
+    margin-left: auto;
+  }
+}

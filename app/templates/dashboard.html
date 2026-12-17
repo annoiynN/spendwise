@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% from "_macros.html" import month_picker, budget_alerts, budget_bar %}
+{% block title %}{{ month|month_label }}{% endblock %}
+
+{% block content %}
+  {{ month_picker('main.dashboard', month) }}
+
+  <div class="month-total">
+    <div class="total-value">{{ total|money }}</div>
+    <div class="text-secondary">
+      spent in {{ expenses|length }} expense{{ '' if expenses|length == 1 else 's' }}.
+      {{ month|shift_month(-1)|month_label }}: {{ previous_total|money }}.
+    </div>
+  </div>
+
+  {{ budget_alerts(budgets) }}
+
+  <div class="row g-4">
+    <section class="col-lg-6">
+      <div class="panel">
+        <h2 class="h5">Spending by category</h2>
+        {% if by_category %}
+          <div class="chart" style="height: {{ 48 + by_category|length * 38 }}px">
+            <canvas id="category-chart" role="img"
+                    aria-label="{% for name, amount in by_category %}{{ name }}: {{ amount|money }}. {% endfor %}"></canvas>
+          </div>
+          {% if investments %}
+            <p class="text-secondary mb-0 mt-3">
+              Investments: {% for name, amount in investments %}{{ name }} {{ amount|money }}{{ ', ' if not loop.last }}{% endfor %}
+            </p>
+          {% endif %}
+        {% else %}
+          <p class="text-secondary mb-0">No expenses in this month yet.
+            <a href="{{ url_for('main.new_expense') }}">Add one</a>.</p>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="col-lg-6">
+      <div class="panel">
+        <h2 class="h5">Last six months</h2>
+        <div class="chart" style="height: 260px">
+          <canvas id="month-chart" role="img"
+                  aria-label="{% for label in chart_data.months.labels %}{{ label }}: {{ chart_data.months['values'][loop.index0]|money }}. {% endfor %}"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <section class="col-12">
+      <div class="panel">
+        <div class="d-flex justify-content-between align-items-baseline">
+          <h2 class="h5">Monthly budgets</h2>
+          <a href="{{ url_for('main.budgets') }}">Manage budgets</a>
+        </div>
+        {% if budgets %}
+          <div class="budget-grid">
+            {% for budget in budgets %}{{ budget_bar(budget) }}{% endfor %}
+          </div>
+        {% else %}
+          <p class="text-secondary mb-0">No budgets yet. Set a limit to get a warning before you overspend.</p>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script type="application/json" id="chart-data">{{ chart_data|tojson }}</script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"
+          integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ"
+          crossorigin="anonymous"></script>
+  <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}
